@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishGuard | Email Security Analyzer & Awareness System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div id="auth-overlay">
+    <div class="auth-bg-decor"></div>
+    <div class="auth-card">
+      <div class="auth-header">
+        <i class="fas fa-shield-halved" style="font-size: 48px; color: var(--color-primary); margin-bottom: 15px;"></i>
+        <h2 id="auth-title">Welcome Back</h2>
+        <p id="auth-desc">Enter credentials to access PhishGuard analyzer</p>
+      </div>
+      <input type="hidden" id="auth-mode" value="login">
+      <div class="auth-form-group">
+        <label for="auth-username">Username</label>
+        <div class="auth-input-wrapper">
+          <i class="fas fa-user"></i>
+          <input type="text" id="auth-username" placeholder="Enter your username">
+        </div>
+      </div>
+      <div class="auth-form-group">
+        <label for="auth-password">Password</label>
+        <div class="auth-input-wrapper">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="auth-password" placeholder="Enter your password">
+        </div>
+      </div>
+      <button type="button" class="auth-btn" id="btn-submit-auth">Login</button>
+      <div class="auth-switch">
+        <span id="auth-switch-prompt">Don't have an account? </span>
+        <span id="auth-switch-btn">Create one</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-container" class="d-none">
+    <aside class="sidebar">
+      <div class="brand">
+        <i class="fas fa-shield-halved" style="font-size: 28px; color: var(--color-primary);"></i>
+        <span class="brand-title">PhishGuard</span>
+      </div>
+      <ul class="sidebar-menu">
+        <li class="menu-item active">
+          <a class="menu-link" data-tab="dashboard">
+            <i class="fas fa-chart-pie"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-tab="analyze">
+            <i class="fas fa-envelope-open-text"></i>
+            <span>Analyze Email</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-tab="history">
+            <i class="fas fa-history"></i>
+            <span>History Logs</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-tab="awareness">
+            <i class="fas fa-graduation-cap"></i>
+            <span>Awareness Hub</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-tab="quiz">
+            <i class="fas fa-gamepad"></i>
+            <span>Training Quiz</span>
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-tab="about">
+            <i class="fas fa-info-circle"></i>
+            <span>About Info</span>
+          </a>
+        </li>
+      </ul>
+      <div class="user-panel">
+        <div class="user-info">
+          <div class="user-avatar" id="nav-avatar-char">U</div>
+          <div class="user-details">
+            <span class="user-name" id="nav-user-name">User</span>
+            <span class="user-role">SecOps Agent</span>
+          </div>
+        </div>
+        <button class="btn-logout" id="btn-nav-logout" title="Sign Out">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-bar">
+        <div class="page-title-area">
+          <h1 id="active-page-title">Dashboard & Statistics</h1>
+        </div>
+        <div class="top-actions">
+          <button class="theme-toggle" id="btn-toggle-theme" title="Toggle UI Theme">
+            <i class="fas fa-sun"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="pane-container">
+        
+        <section class="tab-pane active" id="dashboard-tab">
+          <div class="grid-4">
+            <div class="glass-card stat-widget">
+              <div class="stat-icon primary"><i class="fas fa-envelope"></i></div>
+              <div class="stat-info">
+                <span class="stat-value" id="stat-total-analyses">0</span>
+                <span class="stat-label">Total Emails Scanned</span>
+              </div>
+            </div>
+            <div class="glass-card stat-widget">
+              <div class="stat-icon accent"><i class="fas fa-tachometer-alt"></i></div>
+              <div class="stat-info">
+                <span class="stat-value" id="stat-avg-score">0/100</span>
+                <span class="stat-label">Average Risk Score</span>
+              </div>
+            </div>
+            <div class="glass-card stat-widget">
+              <div class="stat-icon danger"><i class="fas fa-exclamation-triangle"></i></div>
+              <div class="stat-info">
+                <span class="stat-value" id="stat-threats">0</span>
+                <span class="stat-label">Threats Detected</span>
+              </div>
+            </div>
+            <div class="glass-card stat-widget">
+              <div class="stat-icon success"><i class="fas fa-check-shield"></i></div>
+              <div class="stat-info">
+                <span class="stat-value" id="stat-safe">0</span>
+                <span class="stat-label">Verified Safe</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="glass-card" style="height: 320px;">
+              <div class="card-title"><i class="fas fa-chart-donut"></i> Risk Classification Distribution</div>
+              <div style="position: relative; height: calc(100% - 40px);">
+                <canvas id="chart-risk-dist"></canvas>
+              </div>
+            </div>
+            <div class="glass-card" style="height: 320px;">
+              <div class="card-title"><i class="fas fa-chart-bar"></i> Indicators & Threat Vectors</div>
+              <div style="position: relative; height: calc(100% - 40px);">
+                <canvas id="chart-threat-cats"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-title"><i class="fas fa-history"></i> Recent Security Scans</div>
+            <div class="history-table-container">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>Scan Date</th>
+                    <th>Sender Address</th>
+                    <th>Risk Rating</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-recent-scans"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="analyze-tab">
+          <div class="analyzer-workspace">
+            <div class="glass-card">
+              <div class="card-title"><i class="fas fa-search"></i> Email Inputs & Analysis Form</div>
+              
+              <div class="form-group">
+                <label class="form-label" for="analyzer-headers">Raw Email Text (Headers & Body) [Recommended]</label>
+                <textarea class="input-control textarea-control" id="analyzer-headers" placeholder="Paste the raw email header logs and body message here... (e.g. from EML file source to analyze SPF, DKIM details automatically)"></textarea>
+              </div>
+
+              <div style="text-align: center; color: var(--text-secondary); font-size: 13px; font-weight: 700; margin: 15px 0;">OR COMPLETE SECTIONS INDIVIDUALLY</div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="analyzer-sender">Sender Email Address</label>
+                  <input type="text" class="input-control" id="analyzer-sender" placeholder="e.g. security@paypal-verify.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="analyzer-subject">Email Subject</label>
+                  <input type="text" class="input-control" id="analyzer-subject" placeholder="e.g. Immediate account suspension notice">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="analyzer-content">Email Content / Message Body</label>
+                <textarea class="input-control textarea-control" id="analyzer-content" placeholder="Paste the message content of the email here..."></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Attached Files Security Scanner</label>
+                <div class="upload-area" id="upload-area">
+                  <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                  <div class="upload-text">Drag & drop files here or click to browse</div>
+                  <div class="upload-hint">Simulates malicious extensions (EXE, SCR, BAT, VBS, nested extensions, macro files) security scanning</div>
+                  <input type="file" id="analyzer-attachments" style="display: none;" multiple>
+                </div>
+                <div class="upload-file-list" id="uploaded-files"></div>
+              </div>
+
+              <div style="display: flex; gap: 12px; margin-top: 25px;">
+                <button type="button" class="btn-primary" id="btn-analyze-email">
+                  <i class="fas fa-fingerprint"></i> Start Analysis
+                </button>
+              </div>
+            </div>
+
+            <div class="analyzer-results-card d-none" id="results-area">
+              <div class="glass-card" style="text-align: center;">
+                <div class="card-title" style="justify-content: center;"><i class="fas fa-radar"></i> Risk Assessment Index</div>
+                <div class="risk-meter-container">
+                  <div class="gauge-wrapper">
+                    <svg class="gauge-svg" viewBox="0 0 100 60">
+                      <path class="gauge-track" d="M 10 50 A 40 40 0 0 1 90 50" />
+                      <path class="gauge-fill" id="gauge-fill-arc" d="M 10 50 A 40 40 0 0 1 90 50" />
+                    </svg>
+                    <div class="gauge-text" id="gauge-score-val">0</div>
+                  </div>
+                  <span class="gauge-max">Risk Rating</span>
+                  <span class="risk-level-badge risk-low" id="res-risk-badge">low</span>
+                </div>
+              </div>
+
+              <div class="glass-card">
+                <div class="card-title"><i class="fas fa-circle-nodes"></i> Threat Indicators & DNS Checks</div>
+                <ul class="suspicious-details" id="res-suspicious-list"></ul>
+              </div>
+
+              <div class="glass-card">
+                <div class="card-title"><i class="fas fa-info-circle"></i> Email Metadata Details</div>
+                <div style="font-size: 13px; line-height: 1.8;">
+                  <div><strong>Sender Domain:</strong> <span id="res-sender-domain">None</span></div>
+                  <div><strong>Full From Envelope:</strong> <span id="res-sender-email">None</span></div>
+                  <div style="margin-top: 6px;"><strong>Subject Line:</strong> <span id="res-subject">None</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card d-none" id="results-highlight-card" style="margin-top: 24px;">
+            <div class="card-title"><i class="fas fa-highlighter"></i> Body Text Markup Highlight</div>
+            <div class="email-viewer" id="res-email-body"></div>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="history-tab">
+          <div class="glass-card">
+            <div class="history-toolbar">
+              <div class="history-search-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" class="input-control history-search" id="history-search" placeholder="Search sender, subject, date...">
+              </div>
+            </div>
+            <div class="history-table-container">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>Scan Timestamp</th>
+                    <th>Sender Address</th>
+                    <th>Subject Line</th>
+                    <th>Risk Class</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="awareness-tab">
+          <div class="awareness-split">
+            <div class="glass-card">
+              <div class="card-title"><i class="fas fa-book-open"></i> Phishing Awareness & Verification Guide</div>
+              
+              <div class="education-accordion">
+                <div class="accordion-item active">
+                  <div class="accordion-header">
+                    <span>What is Phishing & Social Engineering?</span>
+                    <i class="fas fa-chevron-down"></i>
+                  </div>
+                  <div class="accordion-body">
+                    Phishing is a cyber attack that uses masked communications to trick victims into giving up sensitive passwords, financial records, or installing network backdoors. Attackers exploit psychological triggers like urgency, panic, and curiosity. Common formats include Spear Phishing (highly tailored), Smishing (SMS text vectors), Vishing (voice call vectors), and Whaling (targeting executive managers).
+                  </div>
+                </div>
+
+                <div class="accordion-item">
+                  <div class="accordion-header">
+                    <span>Sender Policy Framework (SPF) Explained</span>
+                    <i class="fas fa-chevron-down"></i>
+                  </div>
+                  <div class="accordion-body">
+                    SPF is an email authentication system published in domain DNS TXT records. It specifies a whitelist of server IP addresses authorized to send emails from that domain name. When an email server receives a message, it verifies the sender's IP against this SPF list. If the IP is not in the list, verification fails, suggesting display-name or envelope spoofing.
+                  </div>
+                </div>
+
+                <div class="accordion-item">
+                  <div class="accordion-header">
+                    <span>DomainKeys Identified Mail (DKIM) Explained</span>
+                    <i class="fas fa-chevron-down"></i>
+                  </div>
+                  <div class="accordion-body">
+                    DKIM adds a cryptographic signature header to outgoing emails. The private key of a pair signs the message header and contents, and the public key is retrieved from DNS records using a selector. The receiving server uses this public key to verify the signature, ensuring that the email came from the domain owner and has not been altered or tampered with in transit.
+                  </div>
+                </div>
+
+                <div class="accordion-item">
+                  <div class="accordion-header">
+                    <span>Domain-based Message Authentication (DMARC) Explained</span>
+                    <i class="fas fa-chevron-down"></i>
+                  </div>
+                  <div class="accordion-body">
+                    DMARC leverages both SPF and DKIM. It binds the domain name found in the visible From header to verification checks. It specifies a policy telling receiving servers what to do if both SPF and DKIM authentication checks fail (e.g. deliver normally, move to spam/quarantine, or reject the email entirely).
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-title">
+                <span class="pulse-indicator"></span> Threat Intelligence Alerts
+              </div>
+              <div class="threat-intel-list" id="threat-intel-container"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="quiz-tab">
+          <div class="glass-card" id="quiz-intro-screen">
+            <div class="quiz-intro">
+              <i class="fas fa-graduation-cap"></i>
+              <h2>Test Your Security Intelligence</h2>
+              <p>Take our interactive quiz. We will pull 10 random questions from our 100+ cybersecurity question bank. On every retake, the questions are reshuffled to ensure comprehensive training coverage.</p>
+              <button class="btn-primary" id="btn-start-quiz">Start Awareness Training</button>
+            </div>
+          </div>
+
+          <div class="glass-card d-none" id="quiz-question-screen">
+            <div class="quiz-container">
+              <div class="quiz-header">
+                <span class="quiz-counter" id="quiz-counter">Question 1 of 10</span>
+                <div class="quiz-progress-bar">
+                  <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+                </div>
+              </div>
+              <div class="quiz-question-box">
+                <div class="quiz-question" id="quiz-question-text">Question content will load here</div>
+                <div class="quiz-options" id="quiz-options-container"></div>
+              </div>
+              <div class="quiz-actions">
+                <button class="btn-primary" id="btn-quiz-next">Next Question</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card d-none" id="quiz-results-screen">
+            <div class="quiz-results">
+              <i class="fas fa-award" style="font-size: 54px; color: var(--color-warning); margin-bottom: 15px;"></i>
+              <h2>Training Session Completed</h2>
+              <div class="quiz-results-score" id="quiz-score-val">0 / 10</div>
+              <div class="quiz-results-desc" id="quiz-rating">Evaluation description</div>
+              <button class="btn-secondary" id="btn-quiz-restart">Take Another Training Session</button>
+              <div class="quiz-review-list" id="quiz-review-container"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="tab-pane" id="about-tab">
+          <div class="glass-card">
+            <div class="card-title"><i class="fas fa-info-circle"></i> System Documentation</div>
+            <div style="font-size: 14px; line-height: 1.8;">
+              <h2 style="font-family: var(--font-heading); margin-bottom: 12px;">PhishGuard Security Analyzer</h2>
+              <p style="margin-bottom: 16px;">PhishGuard is designed to scan email parameters and educate operators about indicators of compromise. By checking routing parameters, domain validation keys, content triggers, and file properties, the analyzer identifies potential vectors for fraud, display-name spoofing, and credential harvesting.</p>
+              
+              <h3 style="font-family: var(--font-heading); margin: 20px 0 10px;">Core Scanning Elements</h3>
+              <div class="about-features-grid">
+                <div class="feature-box">
+                  <i class="fas fa-check-shield"></i>
+                  <h3>Automated SPF Verification</h3>
+                  <p>Resolves sending domain records directly using public DNS APIs to verify that the domain has published policies authorizing sender servers.</p>
+                </div>
+                <div class="feature-box">
+                  <i class="fas fa-key"></i>
+                  <h3>DKIM Key Detection</h3>
+                  <p>Extracts cryptographic signatures to check public key infrastructure configuration and verify message integrity in transit.</p>
+                </div>
+                <div class="feature-box">
+                  <i class="fas fa-link"></i>
+                  <h3>Mismatched Link Analyzer</h3>
+                  <p>Compares parsed URL hostnames against the email envelope sender domain to detect redirect attempts and insecure protocols.</p>
+                </div>
+                <div class="feature-box">
+                  <i class="fas fa-file-shield"></i>
+                  <h3>Payload Extension Checker</h3>
+                  <p>Checks attached files against high-risk scripts, double extensions, and macro-enabled files to identify malware payloads.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <div class="history-modal-overlay hidden" id="history-modal-overlay">
+    <div class="history-modal">
+      <div class="history-modal-header">
+        <h2 id="modal-title">Inspect Email Analysis Log</h2>
+        <button class="history-modal-close" id="btn-close-modal"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="history-modal-body">
+        <div class="modal-details-grid">
+          <div>
+            <div class="glass-card" style="margin-bottom: 20px;">
+              <div class="card-title"><i class="fas fa-info-circle"></i> Logged Metadata Info</div>
+              <div style="font-size: 13px; line-height: 1.8;">
+                <div><strong>Sender Address:</strong> <span id="modal-sender"></span></div>
+                <div><strong>Subject Line:</strong> <span id="modal-subject"></span></div>
+                <div><strong>Scan Date:</strong> <span id="modal-date"></span></div>
+              </div>
+            </div>
+            <div class="glass-card">
+              <div class="card-title"><i class="fas fa-highlighter"></i> Body Text Markup Highlight</div>
+              <div class="email-viewer" id="modal-email-body"></div>
+            </div>
+          </div>
+          <div>
+            <div class="glass-card" style="text-align: center; margin-bottom: 20px;">
+              <div class="card-title" style="justify-content: center;"><i class="fas fa-radar"></i> Recorded Risk Assessment</div>
+              <div class="risk-meter-container">
+                <div class="gauge-wrapper">
+                  <svg class="gauge-svg" viewBox="0 0 100 60">
+                    <path class="gauge-track" d="M 10 50 A 40 40 0 0 1 90 50" />
+                    <path class="gauge-fill" id="modal-gauge-fill-arc" d="M 10 50 A 40 40 0 0 1 90 50" />
+                  </svg>
+                  <div class="gauge-text" id="modal-gauge-score-val">0</div>
+                </div>
+                <span class="gauge-max">Risk Rating</span>
+                <span class="risk-level-badge risk-low" id="modal-risk-badge">low</span>
+              </div>
+            </div>
+            <div class="glass-card">
+              <div class="card-title"><i class="fas fa-list-check"></i> Found Indicator Logs</div>
+              <ul class="suspicious-details" id="modal-suspicious-list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
